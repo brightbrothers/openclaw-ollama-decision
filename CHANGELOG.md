@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2 — 2026-12-20
+
+- Fix discovery on OpenClaw 2026.12.16: declare the minimum plugin API as `>=2026.9.8` rather than a bare version.
+- Document December runtime vs. static checks, v1 scope and installation verification.
+- Test synchronous provider registration against the manifest. No runtime code changes.
+
 ## 0.2.1 — 2026-10-17
 
 - Support OpenClaw 2026.10.4 automatic-consumer admission at final Ollama dispatch.

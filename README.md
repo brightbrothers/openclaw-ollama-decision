@@ -25,13 +25,49 @@ It is an edited walkthrough, not a real-time recording.
 
 - Node.js 22 or newer.
 - OpenClaw with `api.registerDecisionProvider`, Decision provider contract v1,
-  and manifest `decisionModels` support. Integration was verified on OpenClaw
-  **2026.9.8** and **2026.10.4** (see verification scope below).
-  Older releases and every future release are not independently verified.
+  and manifest `decisionModels` support. See the version-specific checks below; build metadata is not a runtime guarantee.
 - Ollama **0.35 or newer**, with **POST `/v1/systemone`** and at least one
   supported model. A working `/api/chat` endpoint alone is insufficient.
 
 The model publisher requires [Ollama 0.35+](https://ollama.com/library/tev1).
+
+### December compatibility (v0.2.2)
+
+On 2026-12-20, OpenClaw **2026.12.16** (Node 24.24.0) loaded the unpacked
+candidate via isolated CLI runtime inspection. The previous bare API version
+was rejected during discovery despite clean static lint. The declared API
+range is now `>=2026.9.8`. Separately, a direct Tev1 0.8B batch on Ollama
+0.40.25 returned Boolean, Choice and Score results. After installing v0.2.2
+and restarting the Gateway, a live `decision_evaluate` batch returned all
+three result types with Tev1 0.8B on a synthetic billing request. This was
+an integration check, not an accuracy benchmark. Automatic consumers and
+4B were not tested for this release.
+
+Checks on 2026-12-17 with Node 24.18.0 and Ollama 0.40.22:
+
+- **OpenClaw 2026.12.10**: a live `decision_evaluate` batch returned Boolean,
+  Choice and Score results from the installed **v0.1.0** plugin, Tev1 0.8B.
+  The v0.2.2 candidate was checked separately: static host lint, mock host
+  registration and a direct local 0.8B adapter batch. It was not installed
+  in that Gateway. No 4B or automatic-consumer runtime test this round.
+- **OpenClaw 2026.12.14**: static check of the published npm type declarations
+  only. `registerDecisionProvider` accepts DecisionProviderV1 alongside V2,
+  with optional V1 admission checks. No runtime test on this version.
+
+This plugin registers **v1** only. Use text or JSON and Boolean, Choice or
+Score. A host offering v2 does not enable images, box, sort or tags here.
+The host must also meet its own Node.js requirements.
+
+To check your installation, run `openclaw plugins info ollama-decision`.
+Check the loaded version and source, not just the npm version. Run
+`openclaw plugins lint --root . --json` from a checkout on compatible hosts.
+Then run `npm run smoke -- --model tev1:0.8b` with the model installed (writes
+`smoke-evidence.json` in the checkout). This bypasses the Gateway; to check
+routing too, follow [the host example](docs/example.md) and confirm the
+provider ID is `ollama-decision`.
+
+### Historical checks
+
 Actual checks performed on 2026-10-11 used Ollama **0.40.2** and Node **24.18.0**:
 
 | Model | Adapter smoke: Boolean / Choice / Score | OpenClaw runtime |
@@ -56,7 +92,7 @@ regression tests and a direct adapter smoke on the same host environment.
 Automatic-consumer end-to-end behavior and 4B host/picker integration were not
 independently rerun.
 
-Package build metadata targets 2026.10.4. The minimum compatible plugin API
+The v0.2.2 build target is 2026.12.16. The minimum compatible plugin API
 remains 2026.9.8; other host versions require their own compatibility check.
 This is not a generic Ollama chat provider.
 
